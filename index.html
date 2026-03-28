@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kelp farm profit</title>
+    <script>
+      ;(function () {
+        try {
+          var allowed = ['dim', 'light', 'dark', 'nord', 'sunset', 'cupcake']
+          var t = localStorage.getItem('kelp-theme')
+          if (t && allowed.indexOf(t) !== -1) {
+            document.documentElement.setAttribute('data-theme', t)
+          } else {
+            document.documentElement.setAttribute('data-theme', 'dim')
+          }
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dim')
+        }
+      })()
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="toast-root" aria-live="polite"></div>
+
+    <div class="wrap">
+      <header class="header">
+        <h1>Kelp farm profit</h1>
+        <div class="sprites">
+          <div class="sprite">
+            <div class="sprite-frame" title="Minecraft kelp item">
+              <img src="mc/kelp.png" width="32" height="32" alt="Kelp" />
+            </div>
+            <span class="sprite-cap">Kelp</span>
+          </div>
+          <div class="sprite">
+            <button
+              type="button"
+              class="bone-toggle"
+              id="bone-toggle"
+              aria-pressed="false"
+              title="Toggle bone vs bone block pricing"
+            >
+              <img
+                id="bone-sprite-img"
+                src="mc/bone_block.png"
+                width="32"
+                height="32"
+                alt="Bone block — click for bone pricing"
+              />
+            </button>
+            <span class="sprite-cap" id="bone-sprite-label">Bone block</span>
+            <span class="sprite-hint" id="bone-sprite-hint">click → bone</span>
+          </div>
+          <div class="sprite">
+            <div class="sprite-frame" title="Minecraft blaze rod item">
+              <img src="mc/blaze_rod.png" width="32" height="32" alt="Blaze rod" />
+            </div>
+            <span class="sprite-cap">Blaze rod</span>
+          </div>
+        </div>
+        <p class="header-desc">
+          1 bone block → 9 kelp → 1 dried kelp block · 1 blaze rod smelts 12 items · 0.75 rods per bone block. Use the
+          middle icon to price <strong>bones</strong> (3 = 1 block) vs <strong>bone blocks</strong>. K / M / B suffixes
+          ok; profit/hour without suffix = millions.
+        </p>
+      </header>
+
+      <div class="card">
+        <div class="card-body">
+          <div class="grid">
+            <div class="field field--join span-2">
+              <label for="investment">Investment</label>
+              <div class="input-join">
+                <span class="addon">$</span>
+                <input id="investment" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+              </div>
+            </div>
+            <div class="field field--join">
+              <label for="bone" id="bone-label">Bone block price</label>
+              <div class="input-join">
+                <span class="addon">$</span>
+                <input id="bone" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+              </div>
+            </div>
+            <div class="field field--join">
+              <label for="blaze">Blaze rod price</label>
+              <div class="input-join">
+                <span class="addon">$</span>
+                <input id="blaze" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+              </div>
+            </div>
+            <div class="field field--join">
+              <label for="dried-kelp">Dried kelp block price</label>
+              <div class="input-join">
+                <span class="addon">$</span>
+                <input id="dried-kelp" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="profit-hour">Money per hour (AFK)</label>
+              <input id="profit-hour" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="results-stack">
+        <div id="results-placeholder" class="placeholder-card">
+          <div class="card-body">
+            <p>Enter a positive investment and valid prices to calculate.</p>
+          </div>
+        </div>
+
+        <div id="results-card" class="results-card hidden">
+          <div class="card-body">
+            <h2>Results</h2>
+            <div class="result-row">
+              <span class="k">Bone blocks</span>
+              <span class="v" id="out-bone-blocks"></span>
+            </div>
+            <div class="result-row">
+              <span class="k">Blaze rods</span>
+              <span class="v" id="out-blaze-rods"></span>
+            </div>
+            <div class="result-row">
+              <span class="k">Revenue</span>
+              <span class="v" id="out-revenue"></span>
+            </div>
+            <div class="result-row">
+              <span class="k">Profit</span>
+              <span class="v" id="out-profit"></span>
+            </div>
+            <div class="result-row">
+              <span class="k">AFK time (at $/h)</span>
+              <span class="v" id="out-afk"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn-copy" id="btn-copy">Copy results</button>
+        </div>
+
+        <div class="theme-block">
+          <label for="theme-select">Theme</label>
+          <select id="theme-select" aria-label="Color theme">
+            <option value="dim">Dim (default)</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="nord">Nord</option>
+            <option value="sunset">Sunset</option>
+            <option value="cupcake">Cupcake</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>
